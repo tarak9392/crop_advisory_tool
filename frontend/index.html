@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiMitra - Farm Intelligence</title>
+    <!-- Microsoft clean style sans-serif font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=2.4">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Remix Icons (Clean Line Icons) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+</head>
+
+<body>
+
+    <!-- LOGIN SCREEN OVERLAY -->
+    <div id="loginScreen" class="login-screen relative">
+        <!-- Language Selection Dropdown -->
+        <div class="absolute top-6 left-1/2 -translate-x-1/2 z-20">
+            <div
+                class="select-wrapper bg-black/60 shadow-lg rounded-full border border-white/30 backdrop-blur-md px-4 py-2 flex items-center relative">
+                <i class="ri-translate-2 text-white mr-2 text-xl"></i>
+                <select id="loginLangSelect"
+                    class="bg-transparent text-white font-bold text-lg outline-none appearance-none cursor-pointer pr-6"
+                    onchange="changeLanguage(this.value)">
+                    <option value="en" class="text-black">English</option>
+                    <option value="hi" class="text-black">हिंदी</option>
+                    <option value="te" class="text-black">తెలుగు</option>
+                </select>
+                <i class="ri-arrow-down-s-line text-white absolute right-4 pointer-events-none"></i>
+            </div>
+        </div>
+
+        <!-- Autoplaying Video Background -->
+        <!-- Using a high quality 3D animated video (Big Buck Bunny) featuring trees and flowers. -->
+        <video class="video-bg" autoplay muted loop playsinline id="loginVideoBg" oncanplay="this.play()"
+            onloadedmetadata="this.muted = true"
+            poster="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1200&auto=format&fit=crop">
+            <source src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                type="video/mp4">
+        </video>
+        <div class="login-overlay"></div>
+
+        <div class="login-card z-10 w-full max-w-sm relative">
+            <div class="login-logo">
+                <i class="ri-leaf-fill"></i>
+                <h2>KrishiMitra</h2>
+            </div>
+            <div id="loginForm">
+                <p class="text-center text-muted mb-6" data-translate="login_desc">Welcome back. Login to your farm
+                    intelligence dashboard.</p>
+
+                <div class="form-group mb-4">
+                    <label data-translate="phone_number">Phone Number</label>
+                    <div class="flex items-center gap-2" style="align-items: stretch;">
+                        <span
+                            class="bg-gray-100 border border-gray-200 px-3 py-3 rounded-lg text-sm text-muted font-medium"
+                            style="display:flex; align-items:center;">+91</span>
+                        <input type="tel" class="input-field" placeholder="98765 43210" value="98765 43210">
+                    </div>
+                </div>
+
+                <div class="form-group mb-6">
+                    <label data-translate="pin_code">Farmer PIN</label>
+                    <input type="password" class="input-field text-lg tracking-widest" placeholder="••••" value="1234">
+                </div>
+
+                <button class="btn-primary w-full py-4 shadow-green hover:-translate-y-1 transition-transform"
+                    onclick="authenticateUser()">
+                    <span data-translate="login_btn">Secure Login</span> <i class="ri-arrow-right-line ml-1"></i>
+                </button>
+
+                <p class="text-center text-sm mt-6">
+                    <span class="text-muted" data-translate="no_account">Don't have an account?</span>
+                    <a href="#" class="text-green font-medium hover:underline" onclick="toggleAuthMode('signup')"
+                        data-translate="create_account">Create one</a>
+                </p>
+            </div>
+
+            <div id="signupForm" style="display: none;">
+                <p class="text-center text-muted mb-6" data-translate="signup_desc">Create a new account to access farm
+                    intelligence.</p>
+
+                <div class="form-group mb-4">
+                    <label data-translate="full_name">Full Name</label>
+                    <input type="text" class="input-field" placeholder="Kisan Kumar">
+                </div>
+
+                <div class="form-group mb-4">
+                    <label data-translate="phone_number">Phone Number</label>
+                    <div class="flex items-center gap-2" style="align-items: stretch;">
+                        <span
+                            class="bg-gray-100 border border-gray-200 px-3 py-3 rounded-lg text-sm text-muted font-medium"
+                            style="display:flex; align-items:center;">+91</span>
+                        <input type="tel" class="input-field" placeholder="98765 43210">
+                    </div>
+                </div>
+
+                <div class="form-group mb-6">
+                    <label data-translate="create_pin">Create PIN (4 digits)</label>
+                    <input type="password" class="input-field text-lg tracking-widest" placeholder="••••">
+                </div>
+
+                <button class="btn-primary w-full py-4 shadow-green hover:-translate-y-1 transition-transform"
+                    id="registerBtn" onclick="registerUser()">
+                    <span data-translate="signup_btn">Register Account</span> <i class="ri-user-add-line ml-1"></i>
+                </button>
+
+                <p class="text-center text-sm mt-6">
+                    <span class="text-muted" data-translate="has_account">Already have an account?</span>
+                    <a href="#" class="text-green font-medium hover:underline" onclick="toggleAuthMode('login')"
+                        data-translate="login_now">Login now</a>
+                </p>
+            </div>
+            <p class="text-center text-xs text-muted mt-6 text-white/80 backdrop-blur-sm p-1 rounded-md"
+                data-translate="login_terms">AI-Powered Farming Assistant</p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Fixed Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon bg-green text-white">
+                    <i class="ri-leaf-fill"></i>
+                </div>
+                <span class="logo-text">KrishiMitra</span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" onclick="navigateTo('dashboard', this)">
+                    <i class="ri-dashboard-line"></i> <span data-translate="nav_dashboard">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('cropAdvisor', this)">
+                    <i class="ri-plant-line"></i> <span data-translate="nav_crop_advisor">Crop Advisor</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('marketPrices', this)">
+                    <i class="ri-line-chart-line"></i> <span data-translate="nav_market_prices">Market Prices</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('alerts', this)">
+                    <i class="ri-notification-3-line"></i> <span data-translate="nav_alerts">Alerts</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('voiceAi', this)">
+                    <i class="ri-mic-line"></i> <span data-translate="nav_voice_ai">Voice AI</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('plantDoctor', this)">
+                    <i class="ri-stethoscope-line"></i> <span data-translate="nav_plant_doctor">Plant Doctor</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('schemes', this)">
+                    <i class="ri-book-read-line"></i> <span data-translate="nav_schemes">Schemes</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('fertilizer', this)">
+                    <i class="ri-drop-line"></i> <span data-translate="nav_fertilizer">Fertilizer</span>
+                </a>
+                <a href="#" class="nav-item" onclick="navigateTo('profile', this)">
+                    <i class="ri-user-line"></i> <span data-translate="nav_profile">Profile</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer text-muted text-sm">
+                AI-Powered • v2.0
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title" id="pageTitle">Good Afternoon 👋</h1>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn relative">
+                        <i class="ri-notification-3-line"></i>
+                        <span class="notification-badge"></span>
+                    </button>
+                    <!-- Global Language Dropdown -->
+                    <div class="ml-2 relative">
+                        <div
+                            class="select-wrapper bg-white/80 shadow-sm border border-gray-200 backdrop-blur-md px-3 py-1 flex items-center rounded-lg hover:border-green transition-colors">
+                            <i class="ri-translate-2 text-green mr-2 text-lg"></i>
+                            <select id="globalLangSelect"
+                                class="bg-transparent text-gray-800 font-medium text-sm outline-none appearance-none cursor-pointer pr-6"
+                                onchange="changeLanguage(this.value)">
+                                <option value="en">English</option>
+                                <option value="hi">हिंदी</option>
+                                <option value="te">తెలుగు</option>
+                            </select>
+                            <i class="ri-arrow-down-s-line text-gray-400 absolute right-2 pointer-events-none"></i>
+                        </div>
+                    </div>
+                    <button class="icon-btn text-green ml-2"
+                        onclick="navigateTo('voiceAi', document.querySelectorAll('.nav-item')[4])">
+                        <i class="ri-mic-fill"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pages Container -->
+            <div class="pages">
+                <!-- DASHBOARD SCREEN -->
+                <div id="dashboard" class="screen active">
+                    <p class="subtitle mb-4" data-translate="dash_subtitle">Here's your farm intelligence for today</p>
+
+                    <!-- Alert Banner -->
+                    <div class="alert-banner mb-4">
+                        <i class="ri-error-warning-line text-orange-dark"></i>
+                        <div>
+                            <h4 class="text-orange-dark font-medium" data-translate="alert_humidity_title">High Humidity
+                                Levels Predicted</h4>
+                            <p class="text-sm text-orange-dark opacity-90" data-translate="alert_humidity_desc">Ensure
+                                adequate spacing between plants to
+                                improve airflow. Consider applying fungicides to protect crops if conditions remain
+                                moist for extended periods.</p>
+                        </div>
+                    </div>
+
+                    <!-- 6 Action Grid -->
+                    <div class="grid-actions mb-4">
+                        <div class="action-card"
+                            onclick="navigateTo('cropAdvisor', document.querySelectorAll('.nav-item')[1])">
+                            <div class="action-icon bg-green text-white"><i class="ri-plant-fill"></i></div>
+                            <span data-translate="action_crop">Crop Advice</span>
+                        </div>
+                        <div class="action-card"
+                            onclick="navigateTo('marketPrices', document.querySelectorAll('.nav-item')[2])">
+                            <div class="action-icon bg-blue text-white"><i class="ri-line-chart-fill"></i></div>
+                            <span data-translate="action_prices">Mandi Prices</span>
+                        </div>
+                        <div class="action-card"
+                            onclick="navigateTo('alerts', document.querySelectorAll('.nav-item')[3])">
+                            <div class="action-icon bg-purple text-white"><i class="ri-rainy-fill"></i></div>
+                            <span data-translate="action_weather">Weather</span>
+                        </div>
+                        <div class="action-card"
+                            onclick="navigateTo('voiceAi', document.querySelectorAll('.nav-item')[4])">
+                            <div class="action-icon bg-orange text-white"><i class="ri-mic-fill"></i></div>
+                            <span data-translate="action_voice">Voice AI</span>
+                        </div>
+                        <div class="action-card"
+                            onclick="navigateTo('fertilizer', document.querySelectorAll('.nav-item')[6])">
+                            <div class="action-icon bg-red text-white"><i class="ri-drop-fill"></i></div>
+                            <span data-translate="action_fert">Fertilizer</span>
+                        </div>
+                        <div class="action-card"
+                            onclick="navigateTo('schemes', document.querySelectorAll('.nav-item')[5])">
+                            <div class="action-icon bg-dark text-white"><i class="ri-book-read-fill"></i></div>
+                            <span data-translate="action_schemes">Schemes</span>
+                        </div>
+                    </div>
+
+                    <!-- 4 Status Cards -->
+                    <div class="grid-status mb-4">
+                        <div class="status-card">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs text-muted uppercase" data-translate="stat_active">Active Crops
+                                    </p>
+                                    <h3 class="text-2xl font-bold mt-1">3</h3>
+                                    <p class="text-xs text-muted mt-1" data-translate="stat_active_sub">Kharif Season
+                                    </p>
+                                </div>
+                                <div class="status-icon bg-green text-white"><i class="ri-plant-line"></i></div>
+                            </div>
+                        </div>
+                        <div class="status-card">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs text-muted uppercase" data-translate="stat_water">Water Status</p>
+                                    <h3 class="text-2xl font-bold mt-1" data-translate="stat_water_val">Good</h3>
+                                    <p class="text-xs text-muted mt-1" data-translate="stat_water_sub">Next irrigation:
+                                        2d</p>
+                                </div>
+                                <div class="status-icon bg-blue text-white"><i class="ri-drop-line"></i></div>
+                            </div>
+                        </div>
+                        <div class="status-card">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs text-muted uppercase" data-translate="stat_price">Best Price</p>
+                                    <h3 class="text-2xl font-bold mt-1">₹7100</h3>
+                                    <p class="text-xs text-muted mt-1" data-translate="stat_price_sub">Cotton</p>
+                                </div>
+                                <div class="status-icon bg-orange text-white"><i class="ri-arrow-right-up-line"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-card">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs text-muted uppercase" data-translate="stat_alerts">Alerts</p>
+                                    <h3 class="text-2xl font-bold mt-1">5</h3>
+                                    <p class="text-xs text-muted mt-1" data-translate="stat_alerts_sub">Active warnings
+                                    </p>
+                                </div>
+                                <div class="status-icon bg-red text-white"><i class="ri-error-warning-line"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Dashboard Row -->
+                    <div class="grid-bottom">
+                        <!-- Weather Card -->
+                        <div class="weather-card bg-green text-white relative overflow-hidden">
+                            <div class="flex justify-between items-start relative z-10">
+                                <div>
+                                    <p class="text-sm opacity-90" data-translate="weather_title">Current Weather</p>
+                                    <h2 class="text-5xl font-bold mt-2" id="currentTempMain">--°C</h2>
+                                    <p class="text-sm mt-1 opacity-90"><i class="ri-map-pin-line"></i> <span
+                                            id="weatherLocationText">Locating...</span></p>
+                                </div>
+                                <div class="text-right">
+                                    <i id="mainWeatherIcon" class="ri-sun-fill text-5xl text-yellow-300"></i>
+                                    <p class="mt-2" id="mainWeatherConditionText">Loading</p>
+                                </div>
+                            </div>
+
+                            <div class="weather-details flex gap-4 mt-6 text-sm relative z-10 opacity-90">
+                                <span><i class="ri-drop-line"></i> <span id="currentHumidity">--%</span></span>
+                                <span><i class="ri-windy-line"></i> <span id="currentWind">-- km/h</span></span>
+                                <span><i class="ri-temp-hot-line"></i> <span id="currentFeelsLike">Feels
+                                        --°</span></span>
+                            </div>
+
+                            <div class="forecast-grid mt-6 border-t border-white/20 pt-4 relative z-10"
+                                id="forecastGrid">
+                                <div class="text-center opacity-75">Loading 5-day forecast...</div>
+                            </div>
+
+                            <!-- Decorative background icon -->
+                            <i class="ri-sun-fill absolute -bottom-10 -right-10 text-9xl opacity-10 blur-sm"></i>
+                        </div>
+
+                        <!-- Yield Prediction Chart -->
+                        <div class="card bg-white p-5 border-light relative">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="font-bold text-lg" data-translate="yield_title">Yield Prediction</h3>
+                                    <p class="text-xs text-muted" data-translate="yield_sub">AI Linear Regression Model
+                                        • quintals/acre</p>
+                                </div>
+                                <span
+                                    class="badge bg-green-light text-green text-xs font-bold px-2 py-1 rounded-full">92%
+                                    accuracy</span>
+                            </div>
+                            <div class="chart-container" style="height: 200px;">
+                                <canvas id="yieldChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CROP ADVISOR SCREEN -->
+                <div id="cropAdvisor" class="screen">
+                    <p class="subtitle mb-4 text-muted" data-translate="crop_adv_sub">AI-powered recommendations using
+                        Random Forest Classifier</p>
+
+                    <div class="card p-6 border-light mb-6">
+                        <h3 class="text-green font-medium mb-4 flex items-center gap-2"><i class="ri-cpu-line"></i>
+                            <span data-translate="farm_details">Enter Your Farm Details</span>
+                        </h3>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label data-translate="soil_type">Soil Type</label>
+                                <div class="select-wrapper">
+                                    <select id="soilType">
+                                        <option value="" disabled selected>Select soil type</option>
+                                        <option value="Black">Black Soil</option>
+                                        <option value="Red">Red Soil</option>
+                                        <option value="Sandy">Sandy Soil</option>
+                                        <option value="Alluvial">Alluvial Soil</option>
+                                        <option value="Laterite">Laterite Soil</option>
+                                    </select>
+                                    <i class="ri-arrow-down-s-line select-icon"></i>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="season_type">Season</label>
+                                <div class="select-wrapper">
+                                    <select id="seasonType">
+                                        <option value="" disabled selected>Select season</option>
+                                        <option value="Kharif">Kharif (Monsoon)</option>
+                                        <option value="Rabi">Rabi (Winter)</option>
+                                        <option value="Zaid">Zaid (Summer)</option>
+                                    </select>
+                                    <i class="ri-arrow-down-s-line select-icon"></i>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="water_avail">Water Availability</label>
+                                <div class="select-wrapper">
+                                    <select id="waterLevel">
+                                        <option value="" disabled selected>Select water level</option>
+                                        <option value="High">High (Irrigation)</option>
+                                        <option value="Medium">Medium (Rain-fed)</option>
+                                        <option value="Low">Low (Dry)</option>
+                                    </select>
+                                    <i class="ri-arrow-down-s-line select-icon"></i>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="land_size">Land Size (Acres)</label>
+                                <input type="number" id="landSize" placeholder="e.g. 5" class="input-field">
+                            </div>
+                        </div>
+
+                        <button class="btn-primary w-full mt-6" onclick="getRecommendation()">
+                            <i class="ri-brain-line mr-2"></i> <span data-translate="get_recommendation">Get AI
+                                Recommendation</span>
+                        </button>
+                    </div>
+
+                    <div id="recommendationResults" class="hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg" data-translate="top_recommendations">Top Recommendations</h3>
+                            <span class="text-xs text-muted" data-translate="model_accuracy">Model Accuracy: 87%</span>
+                        </div>
+                        <div id="cropResultsGrid" class="grid-results">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MARKET PRICES SCREEN -->
+                <div id="marketPrices" class="screen">
+                    <p class="subtitle mb-4 text-muted" data-translate="market_sub">Live APMC Mandi trends & AI
+                        predictions</p>
+                    <div class="grid-actions mb-6"
+                        style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Cotton</p>
+                                <h3 class="font-bold text-xl">₹7,100 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-green bg-green-light px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-up-line"></i> +2.4%</div>
+                        </div>
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Wheat</p>
+                                <h3 class="font-bold text-xl">₹2,275 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-red bg-red-100 px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-down-line"></i> -1.2%</div>
+                        </div>
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Soybean</p>
+                                <h3 class="font-bold text-xl">₹4,600 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-green bg-green-light px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-up-line"></i> +0.8%</div>
+                        </div>
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Maize</p>
+                                <h3 class="font-bold text-xl">₹2,090 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-green bg-green-light px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-up-line"></i> +1.1%</div>
+                        </div>
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Mustard</p>
+                                <h3 class="font-bold text-xl">₹5,450 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-red bg-red-100 px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-down-line"></i> -0.5%</div>
+                        </div>
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Paddy</p>
+                                <h3 class="font-bold text-xl">₹2,183 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-green bg-green-light px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-up-line"></i> +0.4%</div>
+                        </div>
+
+                        <!-- Expanded Market Prices -->
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Cotton</p>
+                                <h3 class="font-bold text-xl">₹7,200 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-green bg-green-light px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-up-line"></i> +2.3%</div>
+                        </div>
+
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Sugarcane</p>
+                                <h3 class="font-bold text-xl">₹315 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-green bg-green-light px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-up-line"></i> +0.1%</div>
+                        </div>
+
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Groundnut</p>
+                                <h3 class="font-bold text-xl">₹6,280 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-red bg-red-100 px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-down-line"></i> -1.4%</div>
+                        </div>
+
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Tur/Arhar</p>
+                                <h3 class="font-bold text-xl">₹10,400 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-green bg-green-light px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-up-line"></i> +3.5%</div>
+                        </div>
+
+                        <div class="card p-4 border-light flex justify-between items-center w-full">
+                            <div>
+                                <p class="text-muted text-xs uppercase">Onion</p>
+                                <h3 class="font-bold text-xl">₹2,450 <span class="text-sm font-normal text-muted">/
+                                        q</span></h3>
+                            </div>
+                            <div class="text-red bg-red-100 px-2 py-1 rounded text-sm"><i
+                                    class="ri-arrow-down-line"></i> -4.2%</div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 border-light">
+                        <h3 class="font-bold mb-4 border-b pb-2" data-translate="apmc_trend">30-Day APMC Trend</h3>
+                        <div class="text-center py-10 text-muted bg-gray-100 rounded-lg">
+                            <i class="ri-line-chart-line text-4xl mb-2 text-gray-400"></i>
+                            <p data-translate="apmc_desc">Detailed historical trend analysis available for premium
+                                users.</p>
+
+                            <!-- Upgrade Wrapper -->
+                            <div id="upgradeProWrapper" class="mt-4">
+                                <button
+                                    class="btn-primary py-2 px-4 text-sm shadow-green hover:-translate-y-1 transition-transform"
+                                    onclick="openPaymentModal()">
+                                    <i class="ri-vip-crown-line mr-1"></i>
+                                    <span data-translate="upgrade_pro">Upgrade to KrishiMitra Pro</span>
+                                </button>
+                            </div>
+                            <!-- Success State -->
+                            <div id="proActiveState" class="mt-4 hidden" style="display:none;">
+                                <span
+                                    class="bg-green-light text-green font-bold px-4 py-2 rounded-full inline-flex items-center shadow-sm">
+                                    <i class="ri-checkbox-circle-fill mr-2 text-lg"></i> Pro Subscription Active
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALERTS SCREEN -->
+                <div id="alerts" class="screen">
+                    <div class="flex justify-between items-center mb-4">
+                        <p class="subtitle text-muted" data-translate="alerts_sub">Location-based weather and pest risk
+                            alerts</p>
+                        <button class="btn-primary py-1 px-3 text-sm" onclick="initWeatherAndLocation()"><i
+                                class="ri-refresh-line"></i> <span data-translate="refresh_btn">Refresh</span></button>
+                    </div>
+
+                    <div id="alertsContainer">
+                        <div class="card p-6 border-light text-center h-64 flex flex-col items-center justify-center">
+                            <i class="ri-loader-4-line text-4xl text-green mb-2"
+                                style="animation: spin 1s linear infinite;"></i>
+                            <p data-translate="locating_farm">Locating farm and fetching meteorological data...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VOICE AI SCREEN -->
+                <div id="voiceAi" class="screen">
+                    <p class="subtitle mb-4 text-muted" data-translate="voice_ai_sub">Speak to KrishiMitra in your
+                        language</p>
+                    <div
+                        class="card p-10 border-light flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden">
+
+                        <!-- Animated Aura Background -->
+                        <div id="siriAura"
+                            class="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-green-500/10 opacity-0 transition-opacity duration-500 blur-3xl pointer-events-none">
+                        </div>
+
+                        <div class="pulsing-mic mb-8 cursor-pointer relative z-10" id="micButton"
+                            onclick="toggleListening()">
+                            <i class="ri-mic-fill text-4xl" id="micIcon"></i>
+                        </div>
+
+                        <h3 class="font-bold text-xl mb-2 relative z-10" id="voiceState" data-translate="tap_mic">Tap
+                            microphone to speak</h3>
+                        <p id="voiceLiveText"
+                            class="text-main font-medium text-lg mb-6 h-8 opacity-0 transition-opacity relative z-10 text-center">
+                        </p>
+
+                        <div class="flex gap-2 mb-8 relative z-10">
+                            <span onclick="setVoiceLang('en', this)"
+                                class="badge bg-green text-white px-3 py-1 rounded-full text-xs cursor-pointer lang-btn">English</span>
+                            <span onclick="setVoiceLang('te', this)"
+                                class="badge bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs cursor-pointer hover:bg-gray-200 lang-btn">తెలుగు</span>
+                            <span onclick="setVoiceLang('hi', this)"
+                                class="badge bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs cursor-pointer hover:bg-gray-200 lang-btn">हिंदी</span>
+                        </div>
+
+                        <div id="voiceResponseArea"
+                            class="bg-white/80 backdrop-blur border border-gray-200 shadow-xl p-6 rounded-2xl w-full max-w-lg text-center hidden relative z-10 transform scale-95 transition-all duration-300">
+                            <div class="flex items-center justify-center gap-2 mb-3 text-green text-xl">
+                                <i class="ri-gemini-fill"></i>
+                                <span class="font-bold">KrishiMitra AI</span>
+                            </div>
+                            <p class="text-gray-800 text-lg leading-relaxed" id="voiceText"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCHEMES SCREEN -->
+                <div id="schemes" class="screen">
+                    <p class="subtitle mb-4 text-muted" data-translate="schemes_sub">Government subsidies, insurances
+                        and crop loans</p>
+                    <div class="grid-results" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+
+                        <div class="card p-5 border-light border-l-4" style="border-left-color: var(--blue);">
+                            <div class="text-blue text-2xl bg-blue-100 w-12 h-12 flex items-center justify-center rounded-xl mb-4"
+                                style="background-color: #dbeafe;"><i class="ri-bank-card-line"></i></div>
+                            <h4 class="font-bold text-lg" data-translate="scheme_pmkisan">PM-Kisan Samman Nidhi</h4>
+                            <p class="text-sm text-muted mt-2 mb-6" data-translate="scheme_pmkisan_desc">Financial
+                                support of ₹6,000 per year in three equal
+                                installments to small and marginal farmers.</p>
+                            <button class="btn-primary w-full py-2 text-sm bg-blue"
+                                onclick="window.open('https://pmkisan.gov.in/', '_blank')"><span
+                                    data-translate="check_eligibility">Check Eligibility</span></button>
+                        </div>
+
+                        <div class="card p-5 border-light border-l-4" style="border-left-color: var(--green);">
+                            <div
+                                class="text-green text-2xl bg-green-light w-12 h-12 flex items-center justify-center rounded-xl mb-4">
+                                <i class="ri-shield-check-line"></i>
+                            </div>
+                            <h4 class="font-bold text-lg" data-translate="scheme_pmfby">Pradhan Mantri Fasal Bima</h4>
+                            <p class="text-sm text-muted mt-2 mb-6" data-translate="scheme_pmfby_desc">Comprehensive
+                                crop insurance coverage against
+                                non-preventable natural risks from pre-sowing to post-harvest.</p>
+                            <button class="btn-primary w-full py-2 text-sm bg-white text-green border border-green"
+                                style="box-shadow:none;" onclick="window.open('https://pmfby.gov.in/', '_blank')"><span
+                                    data-translate="view_details">View
+                                    Details</span></button>
+                        </div>
+
+                        <div class="card p-5 border-light border-l-4" style="border-left-color: var(--orange-dark);">
+                            <div
+                                class="text-orange-dark text-2xl bg-orange-light w-12 h-12 flex items-center justify-center rounded-xl mb-4">
+                                <i class="ri-water-flash-line"></i>
+                            </div>
+                            <h4 class="font-bold text-lg" data-translate="scheme_soil">Soil Health Card</h4>
+                            <p class="text-sm text-muted mt-2 mb-6" data-translate="scheme_soil_desc">Get crop-wise
+                                recommendations of nutrients and
+                                fertilizers required for your individual farm.</p>
+                            <button
+                                class="btn-primary w-full py-2 text-sm bg-white text-orange-dark border border-orange-dark"
+                                style="box-shadow:none; color: var(--orange-dark);"
+                                onclick="window.open('https://soilhealth.dac.gov.in/', '_blank')"><span
+                                    data-translate="apply_now">Apply Now</span></button>
+                        </div>
+
+                        <div class="card p-5 border-light border-l-4" style="border-left-color: var(--purple);">
+                            <div class="text-purple w-12 h-12 flex items-center justify-center rounded-xl mb-4"
+                                style="background-color: #f3e8ff; color: #9333ea; font-size: 1.5rem;"><i
+                                    class="ri-money-rupee-circle-fill"></i></div>
+                            <h4 class="font-bold text-lg" data-translate="scheme_kcc">Kisan Credit Card (KCC)</h4>
+                            <p class="text-sm text-muted mt-2 mb-6" data-translate="scheme_kcc_desc">Short-term formal
+                                credit to farmers for agriculture
+                                and allied activities with subsidized interest rates.</p>
+                            <button class="btn-primary w-full py-2 text-sm text-white"
+                                style="background-color: #9333ea;"
+                                onclick="window.open('https://sbi.co.in/web/agri-rural/agriculture-banking/crop-loan/kisan-credit-card', '_blank')"><span
+                                    data-translate="apply_loan">Apply
+                                    for
+                                    Loan</span></button>
+                        </div>
+
+                        <div class="card p-5 border-light border-l-4" style="border-left-color: var(--teal);">
+                            <div class="text-teal w-12 h-12 flex items-center justify-center rounded-xl mb-4"
+                                style="background-color: #ccfbf1; color: #0d9488; font-size: 1.5rem;"><i
+                                    class="ri-tractor-fill"></i></div>
+                            <h4 class="font-bold text-lg" data-translate="scheme_pmksy">PM Krishi Sinchayee Yojana</h4>
+                            <p class="text-sm text-muted mt-2 mb-6" data-translate="scheme_pmksy_desc">National scheme
+                                providing heavy subsidies on
+                                micro-irrigation systems (drip & sprinkler).</p>
+                            <button class="btn-primary w-full py-2 text-sm bg-white border"
+                                style="color: #0d9488; border-color: #0d9488; box-shadow:none;"
+                                onclick="window.open('https://pmksy.gov.in/', '_blank')"><span
+                                    data-translate="get_specs">Get Equipment
+                                    Specs</span></button>
+                        </div>
+
+                        <div class="card p-5 border-light border-l-4" style="border-left-color: var(--red);">
+                            <div class="text-red w-12 h-12 flex items-center justify-center rounded-xl mb-4"
+                                style="background-color: #fee2e2; color: #dc2626; font-size: 1.5rem;"><i
+                                    class="ri-seedling-fill"></i></div>
+                            <h4 class="font-bold text-lg" data-translate="scheme_enam">e-NAM Registration</h4>
+                            <p class="text-sm text-muted mt-2 mb-6" data-translate="scheme_enam_desc">Access the
+                                pan-India electronic trading portal to
+                                sell your produce at the best nationwide prices.</p>
+                            <button class="btn-primary w-full py-2 text-sm text-white"
+                                style="background-color: #dc2626;"
+                                onclick="window.open('https://enam.gov.in/web/', '_blank')"><span
+                                    data-translate="register_seller">Register as
+                                    Seller</span></button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- FERTILIZER SCREEN -->
+                <div id="fertilizer" class="screen">
+                    <p class="subtitle mb-4 text-muted" data-translate="fertilizer_subtitle">Stage-based plant nutrition
+                        planning</p>
+                    <div class="flex flex-col gap-6" style="flex-direction:row; flex-wrap:wrap;">
+                        <div class="card p-6 border-light w-full" style="flex:1; min-width:300px;">
+                            <h3 class="font-bold mb-4 flex items-center"><i
+                                    class="ri-flask-line text-blue mr-2 text-xl"></i> <span
+                                    data-translate="generate_plan">Generate Nutrition Plan</span></h3>
+                            <div class="form-group mb-4">
+                                <label data-translate="target_crop">Target Crop</label>
+                                <div class="select-wrapper">
+                                    <select id="fertCrop" class="input-field" onchange="updateFertilizerData()">
+                                        <option value="cotton">Cotton</option>
+                                        <option value="wheat">Wheat</option>
+                                        <option value="rice">Rice (Paddy)</option>
+                                        <option value="soybean">Soybean</option>
+                                        <option value="sugarcane">Sugarcane</option>
+                                    </select>
+                                    <i class="ri-arrow-down-s-line select-icon"></i>
+                                </div>
+                            </div>
+                            <div class="form-group mb-4">
+                                <label data-translate="growth_stage">Growth Stage</label>
+                                <div class="select-wrapper">
+                                    <select id="fertStage" class="input-field" onchange="updateFertilizerData()">
+                                        <option value="veg">Vegetative Stage (0-30 days)</option>
+                                        <option value="flowering">Flowering Stage (30-60 days)</option>
+                                        <option value="fruit">Fruiting/Boll Formation (60+ days)</option>
+                                    </select>
+                                    <i class="ri-arrow-down-s-line select-icon"></i>
+                                </div>
+                            </div>
+                            <button class="btn-primary w-full mt-2"
+                                onclick="updateFertilizerData(); alert('Nutrition plan updated successfully based on your selections.')"
+                                data-translate="btn_calculate_npk">Calculate NPK Requirement</button>
+                        </div>
+
+                        <div class="card p-6 border-light w-full bg-green-light" style="flex:1; min-width:300px;">
+                            <h3 class="font-bold text-green-dark mb-4" data-translate="recommended_dosage">Recommended
+                                Dosage</h3>
+                            <div class="bg-white p-4 rounded-xl border border-green/20 mb-3 shadow-sm">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-gray-700" data-translate="urea_label">Urea
+                                        (Nitrogen)</span>
+                                    <span class="text-green font-bold text-lg"><span id="fertUrea">45</span> <span
+                                            class="text-sm font-normal" data-translate="kg_ac">kg / ac</span></span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-green/20 mb-3 shadow-sm">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-gray-700" data-translate="dap_label">DAP
+                                        (Phosphorus)</span>
+                                    <span class="text-green font-bold text-lg"><span id="fertDap">20</span> <span
+                                            class="text-sm font-normal" data-translate="kg_ac">kg / ac</span></span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-green/20 shadow-sm">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-gray-700" data-translate="mop_label">MOP
+                                        (Potassium)</span>
+                                    <span class="text-green font-bold text-lg"><span id="fertMop">15</span> <span
+                                            class="text-sm font-normal" data-translate="kg_ac">kg / ac</span></span>
+                                </div>
+                            </div>
+                            <div
+                                class="mt-4 flex items-start gap-2 text-xs text-muted bg-white p-3 rounded-lg opacity-90">
+                                <i class="ri-information-line text-blue text-lg"></i>
+                                <p data-translate="fert_note">Apply during evening hours when soil is moist to prevent
+                                    nitrogen volatilization.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PLANT DOCTOR SCREEN -->
+                <div id="plantDoctor" class="screen">
+                    <p class="subtitle mb-4 text-muted" data-translate="plant_doc_sub">AI-Powered Crop Disease
+                        Diagnostics</p>
+
+                    <div class="card p-6 border-light text-center mb-6"
+                        style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);">
+                        <h3 class="font-bold text-xl mb-2 text-main" data-translate="upload_leaf">Upload Leaf Image</h3>
+                        <p class="text-sm text-muted mb-6" data-translate="plant_doc_desc">Take a clear picture of the
+                            infected crop leaf and our Gemini
+                            AI will diagnose the disease and suggest treatments instantly.</p>
+
+                        <div id="dropZone"
+                            class="border-2 border-dashed border-gray-300 rounded-xl p-8 bg-gray-50 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 hover:border-green transition-colors relative"
+                            style="min-height:250px;" onclick="document.getElementById('leafImageInput').click()">
+                            <input type="file" id="leafImageInput" accept="image/*" class="hidden" style="display:none;"
+                                onchange="handleImageUpload(event)">
+                            <div id="uploadPrompt">
+                                <i class="ri-image-add-line text-5xl text-gray-400 mb-2"></i>
+                                <p class="font-bold text-gray-600" data-translate="drag_drop">Click or Drag & Drop image
+                                    here</p>
+                                <p class="text-xs text-muted mt-1" data-translate="supports_img">Supports JPG, PNG</p>
+                            </div>
+                            <img id="imagePreview" src="" alt="Image Preview"
+                                style="display:none; max-height:200px; border-radius:10px; max-width:100%;">
+                        </div>
+
+                        <button id="analyzeBtn" class="btn-primary w-full mt-6 py-3 text-lg" style="display:none;"
+                            onclick="analyzeLeafImage()">
+                            <i class="ri-magic-line mr-2"></i> <span data-translate="analyze_gemini">Analyze with Gemini
+                                Vision</span>
+                        </button>
+                    </div>
+
+                    <div id="diagnosisResult" class="card p-6 border-light"
+                        style="display:none; border-left: 4px solid var(--green); background: rgba(255,255,255,0.98);">
+                        <h3 class="font-bold text-lg border-b pb-2 mb-4 text-green-dark"><i
+                                class="ri-heart-pulse-line mr-2"></i> <span data-translate="diagnosis_report">Diagnosis
+                                Report</span></h3>
+                        <div id="diagnosisContent" class="text-gray-800 leading-relaxed whitespace-pre-line text-left">
+                            <div class="flex items-center justify-center py-4">
+                                <i class="ri-loader-4-line text-3xl text-green"
+                                    style="animation: spin 1s linear infinite;"></i>
+                                <span class="ml-3 font-medium text-muted" data-translate="ai_analyzing">AI is analyzing
+                                    the cellular
+                                    structure...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROFILE SCREEN -->
+                <div id="profile" class="screen">
+                    <p class="subtitle mb-4 text-muted">Farm profile & Account settings</p>
+                    <div class="card p-6 border-light flex flex-col md:flex-row gap-8 items-start"
+                        style="flex-direction:row; flex-wrap:wrap;">
+                        <div class="text-center w-full" style="flex: 0 0 auto; width: 200px;">
+                            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center text-4xl text-gray-400 mb-4 mx-auto border-4 border-white shadow-md relative"
+                                style="width:100px; height:100px;">
+                                <img src="https://ui-avatars.com/api/?name=Ramesh+Farmer&background=107C10&color=fff&size=100"
+                                    alt="Avatar" class="rounded-full" style="width:100%;height:100%;">
+                                <div class="absolute bottom-0 right-0 bg-white rounded-full p-1 shadow-sm"><i
+                                        class="ri-verified-badge-fill text-blue text-xl"></i></div>
+                            </div>
+                            <h3 class="font-bold text-xl">Ramesh K.</h3>
+                            <p class="text-muted text-sm">+91 98765 43210</p>
+                            <span
+                                class="badge bg-green-light text-green px-3 py-1 rounded-full text-xs mt-3 inline-block font-medium">Premium
+                                Member</span>
+                        </div>
+
+                        <div class="flex-1 w-full" style="min-width:300px;">
+                            <h4 class="font-bold text-lg border-b pb-2 mb-4">Registered Farm Details</h4>
+                            <div class="grid-actions mb-6" style="grid-template-columns: 1fr 1fr; gap:20px;">
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <p class="text-xs text-muted mb-1"><i class="ri-map-2-line mr-1"></i> Total Land</p>
+                                    <p class="font-bold text-main">5.5 Acres</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <p class="text-xs text-muted mb-1"><i class="ri-landscape-line mr-1"></i> Primary
+                                        Soil</p>
+                                    <p class="font-bold text-main">Black Cotton Soil</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <p class="text-xs text-muted mb-1"><i class="ri-map-pin-line mr-1"></i> Location
+                                        Base</p>
+                                    <p class="font-bold text-main">Nandyal, AP</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <p class="text-xs text-muted mb-1"><i class="ri-drop-line mr-1"></i> Irrigation
+                                        System</p>
+                                    <p class="font-bold text-main">Borewell (Drip)</p>
+                                </div>
+                            </div>
+
+                            <h4 class="font-bold text-lg border-b pb-2 mb-4">Account Actions</h4>
+                            <div class="flex gap-4">
+                                <button class="btn-primary py-2 px-4 text-sm bg-white text-dark border border-gray-300"
+                                    style="box-shadow:none;" onclick="alert('Opening Account Settings modal...')"><i
+                                        class="ri-settings-3-line mr-1"></i> Settings</button>
+                                <button class="btn-primary py-2 px-4 text-sm bg-white text-red border border-red"
+                                    style="box-shadow:none;" onclick="location.reload()"><i
+                                        class="ri-logout-box-r-line mr-1"></i> Sign Out</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- PAYMENT MODAL OVERLAY -->
+    <div id="paymentModal" class="login-overlay hidden flex items-center justify-center"
+        style="display:none; z-index: 50; padding:16px;">
+        <div class="login-card w-full max-w-md relative p-6 animate-slideUp">
+            <!-- Close Button -->
+            <button onclick="closePaymentModal()"
+                class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition-colors">
+                <i class="ri-close-line text-2xl"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div
+                    class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-light text-green text-2xl mb-3 shadow-md">
+                    <i class="ri-vip-crown-fill"></i>
+                </div>
+                <h3 class="font-bold text-xl" data-translate="pro_checkout">KrishiMitra Pro Checkout</h3>
+                <p class="text-xs text-muted mt-1" data-translate="pro_desc_pay">1-Year Subscription • Access APMC
+                    Historical Trends & Advanced Disease Scans</p>
+            </div>
+
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6 flex justify-between items-center">
+                <span class="font-medium text-gray-700" data-translate="total_amt">Total Amount</span>
+                <span class="font-bold text-xl text-green-dark">₹999 <span class="text-sm text-muted font-normal">/
+                        yr</span></span>
+            </div>
+
+            <div class="form-group mb-4">
+                <label data-translate="card_name">Name on Card</label>
+                <div
+                    class="flex items-center gap-2 border border-gray-200 rounded-lg pr-3 bg-white focus-within:border-green focus-within:ring-2 focus-within:ring-green/20 transition-all">
+                    <input type="text" class="input-field border-none focus:ring-0" placeholder="Kisan Kumar">
+                </div>
+            </div>
+
+            <div class="form-group mb-4">
+                <label data-translate="card_num">Card Number</label>
+                <div
+                    class="flex items-center gap-2 border border-gray-200 rounded-lg pr-3 bg-white focus-within:border-green focus-within:ring-2 focus-within:ring-green/20 transition-all">
+                    <input type="text" class="input-field border-none focus:ring-0" placeholder="4111 2222 3333 4444">
+                    <i class="ri-visa-line text-2xl text-blue-800"></i>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mb-6">
+                <div class="form-group flex-1">
+                    <label data-translate="expiry">Expiry (MM/YY)</label>
+                    <input type="text" class="input-field" placeholder="12/26">
+                </div>
+                <div class="form-group flex-1">
+                    <label data-translate="cvv">CVV</label>
+                    <input type="password" class="input-field tracking-widest" placeholder="•••">
+                </div>
+            </div>
+
+            <button id="payBtn" class="btn-primary w-full py-3 shadow-md hover:-translate-y-1 transition-transform"
+                onclick="processPayment()">
+                <i class="ri-lock-2-line mr-1"></i> <span data-translate="pay_secure">Pay ₹999 Securely</span>
+            </button>
+            <p class="text-center text-xs text-muted mt-4"><i class="ri-shield-check-fill text-green"></i> 256-bit SSL
+                Encrypted Transaction</p>
+        </div>
+    </div>
+
+    <!-- FLOATING SUPPORT CHATBOT -->
+    <button id="chatbotFab"
+        class="fixed bottom-6 right-6 w-14 h-14 bg-green text-white rounded-full shadow-lg shadow-green/40 flex items-center justify-center text-2xl hover:-translate-y-1 transition-transform"
+        style="z-index: 9999;">
+        <i class="ri-customer-service-2-fill"></i>
+    </button>
+
+    <div id="supportChatbot"
+        class="fixed bottom-24 right-6 w-80 max-w-[90vw] bg-white/90 backdrop-blur-md border border-white/50 rounded-2xl shadow-xl shadow-gray-200/50 flex flex-col transition-all duration-300 transform scale-95 opacity-0 pointer-events-none"
+        style="height: 400px; transform-origin: bottom right; z-index: 9999;">
+        <!-- Header -->
+        <div
+            class="bg-gradient-to-r from-green to-teal-500 text-white p-4 rounded-t-2xl flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-2">
+                <i class="ri-robot-2-fill text-xl"></i>
+                <div>
+                    <h4 class="font-bold text-sm" data-translate="bot_name">Krishi Assistant</h4>
+                    <p class="text-[10px] text-white/80" data-translate="bot_status">Online | AI-Powered</p>
+                </div>
+            </div>
+            <button id="closeChatBtn" class="text-white/80 hover:text-white transition-colors">
+                <i class="ri-close-fill text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 scrollbar-hide text-sm">
+            <div
+                class="bot-msg max-w-[85%] bg-gray-100/80 backdrop-blur border border-white text-gray-800 p-3 rounded-2xl rounded-tl-sm shadow-sm self-start">
+                <span data-translate="bot_greeting">Namaste! I'm your Krishi Assistant. How can I help you today?</span>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-3 bg-white/50 backdrop-blur border-t border-white/40 rounded-b-2xl flex gap-2 items-center">
+            <input type="text" id="chatInput"
+                class="flex-1 bg-white border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-green focus:ring-1 focus:ring-green/30"
+                placeholder="Ask about weather, loans..." data-translate-placeholder="bot_placeholder">
+            <button id="chatSendBtn"
+                class="w-10 h-10 bg-green text-white rounded-full flex items-center justify-center shadow-md hover:bg-green-dark transition-colors flex-shrink-0">
+                <i class="ri-send-plane-fill"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="app.js?v=2.5"></script>
+</body>
+
+</html>
